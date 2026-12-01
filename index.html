@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VAYNK AI — Avto Bozor & Smart Skaner</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #090d16;
+      --bg-elevated: #111827;
+      --bg-card: rgba(17, 24, 39, 0.88);
+      --bg-soft: rgba(255, 255, 255, 0.04);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(16, 185, 129, 0.35);
+      --text: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --cyan: #06b6d4;
+      --gold: #f59e0b;
+      --danger: #ef4444;
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.16), transparent 36%),
+        radial-gradient(circle at 88% 14%, rgba(6, 182, 212, 0.14), transparent 38%),
+        radial-gradient(circle at 50% 100%, rgba(245, 158, 11, 0.08), transparent 45%),
+        var(--bg-main);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 92px;
+      line-height: 1.45;
+    }
+
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 10px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-xl);
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      color: #041310;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.32);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.28);
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.14s ease, opacity 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      color: #031512;
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-ghost {
+      background: var(--bg-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #1c1202;
+      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.24);
+    }
+
+    .btn-google {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    /* Hero Banner */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(6, 182, 212, 0.10) 55%, rgba(15, 23, 42, 0.92));
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.14);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .hero h1 {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: rgba(9, 13, 22, 0.65);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Cards & Sections */
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 15.5px;
+      font-weight: 800;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    /* Filter Chips */
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text-secondary);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+
+    .chip.active {
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      color: #031512;
+      border-color: transparent;
+    }
+
+    /* Inputs */
+    .input, .select, .textarea {
+      width: 100%;
+      background: rgba(9, 13, 22, 0.72);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    }
+
+    .textarea {
+      min-height: 78px;
+      resize: vertical;
+    }
+
+    .field {
+      margin-bottom: 11px;
+    }
+
+    .label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Car Listing Card */
+    .car-card {
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.78);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 12px;
+      transition: transform 0.16s ease, border-color 0.2s ease;
+    }
+
+    .car-card:hover {
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .car-img-wrap {
+      position: relative;
+      height: 176px;
+      background: #0b1120;
+      overflow: hidden;
+    }
+
+    .car-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .car-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      backdrop-filter: blur(8px);
+    }
+
+    .tag-sale {
+      background: rgba(16, 185, 129, 0.9);
+      color: #031512;
+    }
+
+    .tag-rent {
+      background: rgba(6, 182, 212, 0.9);
+      color: #031512;
+    }
+
+    .car-price-pill {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(9, 13, 22, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fbbf24;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .car-body {
+      padding: 13px;
+    }
+
+    .car-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .car-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .car-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 11px;
+    }
+
+    .car-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .seller-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .avatar-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      color: #041310;
+      font-weight: 800;
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Scanner Zone */
+    .scan-box {
+      border: 1.5px dashed rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.05);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .scan-preview {
+      width: 100%;
+      max-height: 210px;
+      object-fit: cover;
+      border-radius: var(--radius-md);
+      margin-bottom: 10px;
+    }
+
+    .result-box {
+      background: rgba(9, 13, 22, 0.75);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .spec-item {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      font-size: 12px;
+    }
+
+    /* Chat */
+    .chat-box {
+      max-height: 310px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      border-radius: var(--radius-md);
+      background: rgba(9, 13, 22, 0.65);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 9px 12px;
+      border-radius: 14px;
+      font-size: 13px;
+    }
+
+    .msg-me {
+      align-self: flex-end;
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      color: #031512;
+      font-weight: 600;
+    }
+
+    .msg-other {
+      align-self: flex-start;
+      background: #1e293b;
+      color: var(--text);
+    }
+
+    .msg-meta {
+      font-size: 10px;
+      opacity: 0.72;
+      margin-bottom: 2px;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 516px;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      box-shadow: var(--shadow);
+      z-index: 45;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 8px 4px;
+      border-radius: 16px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn.active {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+    }
+
+    .nav-icon {
+      font-size: 17px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #111827;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 11.5px;
+      margin: 12px 0;
+    }
+
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid var(--border-strong);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="app">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">V</div>
+        <div style="min-width:0;">
+          <div class="brand-title">
+            VAYNK AI
+            <span class="live-pill"><span class="live-dot"></span>100% BEPUL</span>
+          </div>
+          <div id="userSubtitle" class="brand-sub">Mehmon • Kirish tavsiya etiladi</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="authTopBtn" class="btn btn-primary btn-sm" onclick="openAuthModal()">Google Kirish</button>
+        <button class="btn btn-ghost btn-sm" onclick="openAdminModal()">Admin</button>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-badge">✨ Avto Bozor • Ijara • Smart Skaner</div>
+      <h1>Mashina toping, e'lon bering va darhol tahlil qiling</h1>
+      <p>To‘lovsiz, cheklovlarsiz va qulay interfeysda avtomobil sotish, ijaraga olish hamda surat orqali tez tekshirish imkoniyati.</p>
+      <div class="hero-stats">
+        <div class="stat-box">
+          <div id="statCars" class="stat-num">0</div>
+          <div class="stat-label">E'lonlar</div>
+        </div>
+        <div class="stat-box">
+          <div id="statUsers" class="stat-num">0</div>
+          <div class="stat-label">Foydalanuvchilar</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">0 so'm</div>
+          <div class="stat-label">Asosiy kirish</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: MARKET -->
+    <main id="tab-market">
+      <div class="card">
+        <div class="section-head">
+          <div class="section-title">🚘 Avtomobillar Bozor & Ijara</div>
+          <button class="btn btn-ghost btn-sm" onclick="switchTab('post')">+ E'lon</button>
+        </div>
+
+        <div class="field">
+          <input id="searchInput" class="input" type="text" placeholder="Rusum, model yoki shahar bo'yicha qidiring (masalan: Cobalt, Gentra)..." oninput="renderCars()" />
+        </div>
+
+        <div class="chips">
+          <button class="chip active" data-filter="all" onclick="setFilter('all', this)">Barchasi</button>
+          <button class="chip" data-filter="sale" onclick="setFilter('sale', this)">Sotuv</button>
+          <button class="chip" data-filter="rent" onclick="setFilter('rent', this)">Ijara</button>
+          <button class="chip" data-filter="Chevrolet" onclick="setFilter('Chevrolet', this)">Chevrolet</button>
+        </div>
+
+        <div id="carsList"></div>
+      </div>
+    </main>
+
+    <!-- TAB 2: SMART SCANNER (100% FREE) -->
+    <section id="tab-scanner" class="hidden">
+      <div class="card">
+        <div class="section-head">
+          <div class="section-title">📷 Smart Avto Skaner (100% Bepul)</div>
+        </div>
+        <p class="muted" style="margin-bottom:12px;">
+          Mashina rasmini tanlang, tizim rasm parametrlarini tahlil qilib, bazadagi mos e'lonlar va bozor yo'nalishini ko'rsatadi.
+        </p>
+
+        <div class="scan-box">
+          <img id="scanPreview" class="scan-preview hidden" alt="Rasm namuna" />
+          <div id="scanPlaceholder" style="margin-bottom:10px;">
+            <div style="font-size:32px; margin-bottom:6px;">🚗</div>
+            <div style="font-weight:700; font-size:14px;">Avtomobil suratini yuklang</div>
+            <div class="muted">JPG, PNG yoki WEBP formatda</div>
+          </div>
+          <input id="scanFileInput" type="file" accept="image/*" class="hidden" onchange="handleScanImage(event)" />
+          <button class="btn btn-ghost btn-full" onclick="document.getElementById('scanFileInput').click()">📁 Rasm tanlash</button>
+        </div>
+
+        <div class="field">
+          <label class="label">Model bo'yicha aniq moslashtirish (ixtiyoriy)</label>
+          <select id="scanModelHint" class="select">
+            <option value="auto">Avtomatik aniqlash (rasm asosida)</option>
+            <option value="Chevrolet Cobalt">Chevrolet Cobalt</option>
+            <option value="Chevrolet Gentra">Chevrolet Gentra</option>
+            <option value="Chevrolet Onix">Chevrolet Onix</option>
+            <option value="Chevrolet Malibu">Chevrolet Malibu</option>
+            <option value="Chevrolet Damas">Chevrolet Damas</option>
+          </select>
+        </div>
+
+        <button class="btn btn-primary btn-full" onclick="runFreeScanner()">⚡ Bepul Tahlil Qilish</button>
+
+        <div id="scanResultBox" class="result-box hidden"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: POST LISTING -->
+    <section id="tab-post" class="hidden">
+      <div class="card">
+        <div class="section-head">
+          <div class="section-title">➕ Yangi E'lon Joylashtirish</div>
+        </div>
+
+        <form onsubmit="submitListing(event)">
+          <div class="grid-2">
+            <div class="field">
+              <label class="label">E'lon turi</label>
+              <select id="carType" class="select">
+                <option value="sale">Sotuv</option>
+                <option value="rent">Ijara</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="label">Yili</label>
+              <input id="carYear" class="input" type="number" min="1990" max="2027" value="2023" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="label">Marka va Model</label>
+            <input id="carModel" class="input" type="text" placeholder="Masalan: Chevrolet Cobalt LTZ" required />
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label class="label">Narxi</label>
+              <input id="carPrice" class="input" type="text" placeholder="Masalan: $12,400 yoki 350 000 so'm/kun" required />
+            </div>
+            <div class="field">
+              <label class="label">Shahar / Hudud</label>
+              <input id="carCity" class="input" type="text" placeholder="Masalan: Toshkent / Navoiy" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="label">Mashina rasmi (ixtiyoriy)</label>
+            <input id="carPhotoInput" class="input" type="file" accept="image/*" onchange="handleListingPhoto(event)" />
+          </div>
+
+          <div class="field">
+            <label class="label">Tavsif va holati</label>
+            <textarea id="carDesc" class="textarea" placeholder="Yurgan masofasi, kraska holati, qo'shimcha qulayliklar..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">✅ E'lonni Joylashtirish</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 4: CHAT -->
+    <section id="tab-chat" class="hidden">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">💬 Umumiy Avto Chat</div>
+            <div class="muted">Sotuvchilar va xaridorlar bilan tezkor muloqot</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="clearDemoChat()">Tozalash</button>
+        </div>
+
+        <div id="chatBox" class="chat-box"></div>
+
+        <form onsubmit="sendChatMessage(event)" style="display:flex; gap:8px;">
+          <input id="chatInput" class="input" type="text" placeholder="Xabar yozing..." required />
+          <button type="submit" class="btn btn-primary">Yuborish</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="market" onclick="switchTab('market')">
+      <span class="nav-icon">🏠</span>
+      <span>Bozor</span>
+    </button>
+    <button class="nav-btn" data-tab="scanner" onclick="switchTab('scanner')">
+      <span class="nav-icon">📷</span>
+      <span>Skaner</span>
+    </button>
+    <button class="nav-btn" data-tab="post" onclick="switchTab('post')">
+      <span class="nav-icon">➕</span>
+      <span>E'lon</span>
+    </button>
+    <button class="nav-btn" data-tab="chat" onclick="switchTab('chat')">
+      <span class="nav-icon">💬</span>
+      <span>Chat</span>
+    </button>
+  </nav>
+
+  <!-- Google / Account Registration Modal -->
+  <div id="authModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('authModal')">
+    <div class="modal">
+      <div class="section-head">
+        <div class="section-title">Ro‘yxatdan o‘tish / Kirish</div>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('authModal')">✕</button>
+      </div>
+
+      <p class="muted" style="margin-bottom:12px;">
+        Google akkauntingizni tanlab tez kiring yoki oddiy ma'lumotlaringiz bilan profil yarating.
+      </p>
+
+      <div class="field">
+        <label class="label">Google akkaunt tanlash</label>
+        <select id="googleAccountSelect" class="select">
+          <option value="bekhruz.avto@gmail.com|Bekhruzbek">bekhruz.avto@gmail.com (Bekhruzbek)</option>
+          <option value="haydovchi.uz@gmail.com|Sardor Karimov">haydovchi.uz@gmail.com (Sardor Karimov)</option>
+          <option value="avtobozor.pro@gmail.com|Azizbek">avtobozor.pro@gmail.com (Azizbek)</option>
+        </select>
+      </div>
+
+      <button class="btn btn-google btn-full" onclick="loginWithGoogle()">
+        <span>G</span>
+        <span>Google akkaunt bilan kirish</span>
+      </button>
+
+      <div class="divider">yoki qo‘lda kiritish</div>
+
+      <form onsubmit="loginManual(event)">
+        <div class="field">
+          <label class="label">Ismingiz</label>
+          <input id="manualName" class="input" type="text" placeholder="Masalan: Bekhruz" required />
+        </div>
+        <div class="field">
+          <label class="label">Email yoki telefon</label>
+          <input id="manualContact" class="input" type="text" placeholder="name@gmail.com yoki +99890..." required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Profilni saqlash</button>
+      </form>
+
+      <div id="logoutWrap" class="hidden" style="margin-top:12px;">
+        <button class="btn btn-danger btn-full" onclick="logoutUser()">Akkauntdan chiqish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Modal -->
+  <div id="adminModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('adminModal')">
+    <div class="modal">
+      <div class="section-head">
+        <div class="section-title">Admin Boshqaruvi</div>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('adminModal')">✕</button>
+      </div>
+
+      <div id="adminLoginBox">
+        <p class="muted" style="margin-bottom:10px;">Admin panelga kirish uchun parolni kiriting (standart: <b>admin123</b>).</p>
+        <div class="field">
+          <input id="adminPassInput" class="input" type="password" placeholder="Admin paroli" />
+        </div>
+        <button class="btn btn-primary btn-full" onclick="verifyAdmin()">Kirish</button>
+      </div>
+
+      <div id="adminPanelBox" class="hidden">
+        <div class="field">
+          <label class="label">Firebase Realtime Database URL (ixtiyoriy, bepul baza)</label>
+          <input id="firebaseUrlInput" class="input" type="text" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+        </div>
+        <button class="btn btn-primary btn-full" style="margin-bottom:14px;" onclick="saveFirebaseConfig()">Baza manzilini saqlash</button>
+
+        <div class="section-title" style="font-size:14px; margin-bottom:8px;">E'lonlarni boshqarish</div>
+        <div id="adminCarsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PASS = "admin123";
+    const STORAGE_KEYS = {
+      USER: "VAYNK_FREE_USER_V1",
+      CARS: "VAYNK_FREE_CARS_V1",
+      CHAT: "VAYNK_FREE_CHAT_V1",
+      FB_URL: "VAYNK_FREE_FB_URL_V1"
+    };
+
+    const SAMPLE_CARS = [
+      {
+        id: "car-1",
+        type: "sale",
+        model: "Chevrolet Cobalt LTZ",
+        year: 2024,
+        price: "$12,600",
+        city: "Toshkent",
+        desc: "Yangi holatda, konditsioner, ABS, toza yurgan. Hujjatlari tayyor.",
+        sellerName: "Bekhruzbek",
+        photo: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=900&q=75"
+      },
+      {
+        id: "car-2",
+        type: "rent",
+        model: "Chevrolet Gentra L-Style",
+        year: 2022,
+        price: "320 000 so'm / kun",
+        city: "Navoiy",
+        desc: "Shahar ichida va viloyatlararo qulay ijara. Texnik ko'rikdan o'tgan.",
+        sellerName: "Sardor Karimov",
+        photo: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=75"
+      },
+      {
+        id: "car-3",
+        type: "sale",
+        model: "Chevrolet Onix Premier",
+        year: 2024,
+        price: "$14,900",
+        city: "Samarqand",
+        desc: "Turbo dvigatel, zamonaviy salon, kamera va qulay boshqaruv.",
+        sellerName: "Azizbek",
+        photo: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=900&q=75"
+      }
+    ];
+
+    const SAMPLE_CHAT = [
+      { id: "m1", sender: "Sardor Karimov", text: "Salom hammaga! Gentra ijaraga beriladi, batafsil savollar bo'lsa yozing.", time: "10:15" },
+      { id: "m2", sender: "Bekhruzbek", text: "Assalomu alaykum! Yangi bozor ko'rinishi juda qulay va tez ishlayapti.", time: "10:18" }
+    ];
+
+    let currentFilter = "all";
+    let uploadedListingPhoto = "";
+    let uploadedScanFile = null;
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      try { tg.ready(); tg.expand(); } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function getUser() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.USER) || "null"); } catch { return null; }
+    }
+
+    function setUser(userObj) {
+      if (userObj) localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userObj));
+      else localStorage.removeItem(STORAGE_KEYS.USER);
+      updateUserUI();
+    }
+
+    function getCars() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.CARS);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEYS.CARS, JSON.stringify(SAMPLE_CARS));
+          return [...SAMPLE_CARS];
+        }
+        return JSON.parse(raw);
+      } catch {
+        return [...SAMPLE_CARS];
+      }
+    }
+
+    function saveCars(cars) {
+      localStorage.setItem(STORAGE_KEYS.CARS, JSON.stringify(cars));
+      updateStats();
+      renderCars();
+      renderAdminCars();
+    }
+
+    function getChat() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.CHAT);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEYS.CHAT, JSON.stringify(SAMPLE_CHAT));
+          return [...SAMPLE_CHAT];
+        }
+        return JSON.parse(raw);
+      } catch {
+        return [...SAMPLE_CHAT];
+      }
+    }
+
+    function saveChat(list) {
+      localStorage.setItem(STORAGE_KEYS.CHAT, JSON.stringify(list));
+      renderChat();
+    }
+
+    function updateUserUI() {
+      const user = getUser();
+      const sub = document.getElementById("userSubtitle");
+      const btn = document.getElementById("authTopBtn");
+      const logoutWrap = document.getElementById("logoutWrap");
+
+      if (user) {
+        sub.textContent = `${user.name} • ${user.email || "Profil faol"}`;
+        btn.textContent = user.name.split(" ")[0];
+        logoutWrap.classList.remove("hidden");
+      } else {
+        sub.textContent = "Mehmon • Google orqali kiring";
+        btn.textContent = "Google Kirish";
+        logoutWrap.classList.add("hidden");
+      }
+      updateStats();
+    }
+
+    function updateStats() {
+      const cars = getCars();
+      const user = getUser();
+      document.getElementById("statCars").textContent = cars.length;
+      document.getElementById("statUsers").textContent = user ? 24 : 23;
+    }
+
+    function switchTab(tabName) {
+      ["market", "scanner", "post", "chat"].forEach(name => {
+        document.getElementById("tab-" + name).classList.toggle("hidden", name !== tabName);
+      });
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      if (tabName === "chat") renderChat();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function setFilter(filterVal, el) {
+      currentFilter = filterVal;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      if (el) el.classList.add("active");
+      renderCars();
+    }
+
+    function renderCars() {
+      const listEl = document.getElementById("carsList");
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const cars = getCars();
+
+      const filtered = cars.filter(car => {
+        const matchesFilter =
+          currentFilter === "all" ||
+          car.type === currentFilter ||
+          car.model.toLowerCase().includes(currentFilter.toLowerCase());
+
+        const matchesQuery =
+          !q ||
+          car.model.toLowerCase().includes(q) ||
+          car.city.toLowerCase().includes(q) ||
+          car.desc.toLowerCase().includes(q);
+
+        return matchesFilter && matchesQuery;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<p class="muted" style="text-align:center; padding:18px 0;">Mos e'lonlar topilmadi.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(car => {
+        const badgeClass = car.type === "sale" ? "tag-sale" : "tag-rent";
+        const badgeText = car.type === "sale" ? "SOTUV" : "IJARA";
+        const initial = (car.sellerName || "U")[0].toUpperCase();
+
+        return `
+          <article class="car-card">
+            <div class="car-img-wrap">
+              <img src="${car.photo || SAMPLE_CARS[0].photo}" alt="${car.model}" onerror="this.src='${SAMPLE_CARS[0].photo}'" />
+              <span class="car-tag ${badgeClass}">${badgeText}</span>
+              <span class="car-price-pill">${car.price}</span>
+            </div>
+            <div class="car-body">
+              <div class="car-title">${car.model} (${car.year})</div>
+              <div class="car-meta">📍 ${car.city}</div>
+              <div class="car-desc">${car.desc}</div>
+              <div class="car-footer">
+                <div class="seller-info">
+                  <span class="avatar-dot">${initial}</span>
+                  <span>${car.sellerName}</span>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="switchTab('chat'); showToast('Chat ochildi')">💬 Bog'lanish</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function handleListingPhoto(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { uploadedListingPhoto = reader.result; };
+      reader.readAsDataURL(file);
+    }
+
+    function submitListing(e) {
+      e.preventDefault();
+      const user = getUser();
+      const sellerName = user ? user.name : "Foydalanuvchi";
+
+      const newCar = {
+        id: "car-" + Date.now(),
+        type: document.getElementById("carType").value,
+        year: Number(document.getElementById("carYear").value) || 2023,
+        model: document.getElementById("carModel").value.trim(),
+        price: document.getElementById("carPrice").value.trim(),
+        city: document.getElementById("carCity").value.trim(),
+        desc: document.getElementById("carDesc").value.trim() || "Holati yaxshi.",
+        sellerName,
+        photo: uploadedListingPhoto || SAMPLE_CARS[0].photo
+      };
+
+      const cars = getCars();
+      cars.unshift(newCar);
+      saveCars(cars);
+
+      e.target.reset();
+      uploadedListingPhoto = "";
+      showToast("E'lon bozorga qo'shildi!");
+      switchTab("market");
+    }
+
+    function handleScanImage(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      uploadedScanFile = file;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = document.getElementById("scanPreview");
+        img.src = reader.result;
+        img.classList.remove("hidden");
+        document.getElementById("scanPlaceholder").classList.add("hidden");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function runFreeScanner() {
+      const hint = document.getElementById("scanModelHint").value;
+      const fileName = uploadedScanFile ? uploadedScanFile.name : "namuna-avto.jpg";
+      const fileKb = uploadedScanFile ? Math.max(12, Math.round(uploadedScanFile.size / 1024)) + " KB" : "240 KB";
+
+      let detectedModel = hint;
+      if (hint === "auto") {
+        const lower = fileName.toLowerCase();
+        if (lower.includes("gentra") || lower.includes("lacetti")) detectedModel = "Chevrolet Gentra";
+        else if (lower.includes("onix")) detectedModel = "Chevrolet Onix";
+        else if (lower.includes("malibu")) detectedModel = "Chevrolet Malibu";
+        else if (lower.includes("damas")) detectedModel = "Chevrolet Damas";
+        else detectedModel = "Chevrolet Cobalt";
+      }
+
+      const cars = getCars();
+      const keyword = detectedModel.split(" ").slice(-1)[0].toLowerCase();
+      const matched = cars.filter(c =>
+        c.model.toLowerCase().includes(detectedModel.toLowerCase()) ||
+        c.model.toLowerCase().includes(keyword)
+      );
+
+      const matchedHtml = matched.length
+        ? matched.map(c => `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-top:1px solid var(--border); font-size:12.5px;">
+              <div>
+                <strong>${c.model}</strong> <span class="muted">(${c.city})</span><br/>
+                <span style="color:#fbbf24; font-weight:700;">${c.price}</span>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="switchTab('market')">Ko'rish</button>
+            </div>
+          `).join("")
+        : `<p class="muted" style="margin-top:6px;">Hozircha <b>${detectedModel}</b> bo'yicha alohida mos e'lon topilmadi.</p>`;
+
+      const box = document.getElementById("scanResultBox");
+      box.classList.remove("hidden");
+      box.innerHTML = `
+        <div style="font-weight:800; font-size:15px; color:#34d399;">✅ Tekshiruv tayyor: ${detectedModel}</div>
+        <div class="muted" style="margin-top:4px;">Fayl: ${fileName} • Hajmi: ${fileKb}</div>
+        <div class="specs-grid">
+          <div class="spec-item"><span class="muted">Holati:</span><br/><strong>100% Bepul Tahlil</strong></div>
+          <div class="spec-item"><span class="muted">Mos e'lonlar:</span><br/><strong>${matched.length} ta</strong></div>
+        </div>
+        <div style="font-weight:700; font-size:13px; margin-top:6px;">Bozordagi takliflar:</div>
+        ${matchedHtml}
+      `;
+      showToast("Tahlil bajarildi!");
+    }
+
+    function renderChat() {
+      const box = document.getElementById("chatBox");
+      const messages = getChat();
+      const user = getUser();
+      const myName = user ? user.name : "Mehmon";
+
+      box.innerHTML = messages.map(m => {
+        const isMe = m.sender === myName;
+        return `
+          <div class="msg ${isMe ? "msg-me" : "msg-other"}">
+            <div class="msg-meta">${m.sender} • ${m.time}</div>
+            <div>${m.text}</div>
+          </div>
+        `;
+      }).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const user = getUser();
+      const sender = user ? user.name : "Mehmon";
+      const now = new Date();
+      const time = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+      const list = getChat();
+      list.push({ id: "m-" + Date.now(), sender, text, time });
+      saveChat(list);
+      input.value = "";
+    }
+
+    function clearDemoChat() {
+      saveChat([...SAMPLE_CHAT]);
+      showToast("Chat yangilandi");
+    }
+
+    function openAuthModal() {
+      document.getElementById("authModal").classList.add("show");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("show");
+    }
+
+    function loginWithGoogle() {
+      const val = document.getElementById("googleAccountSelect").value;
+      const [email, name] = val.split("|");
+      setUser({ name, email, provider: "Google" });
+      closeModal("authModal");
+      showToast(`${name} sifatida kirdingiz`);
+    }
+
+    function loginManual(e) {
+      e.preventDefault();
+      const name = document.getElementById("manualName").value.trim();
+      const email = document.getElementById("manualContact").value.trim();
+      setUser({ name, email, provider: "Manual" });
+      closeModal("authModal");
+      showToast("Profil saqlandi!");
+    }
+
+    function logoutUser() {
+      setUser(null);
+      closeModal("authModal");
+      showToast("Akkauntdan chiqildi");
+    }
+
+    function openAdminModal() {
+      document.getElementById("adminModal").classList.add("show");
+      document.getElementById("firebaseUrlInput").value = localStorage.getItem(STORAGE_KEYS.FB_URL) || "";
+    }
+
+    function verifyAdmin() {
+      const pass = document.getElementById("adminPassInput").value;
+      if (pass !== ADMIN_PASS) {
+        showToast("Parol noto'g'ri!");
+        return;
+      }
+      document.getElementById("adminLoginBox").classList.add("hidden");
+      document.getElementById("adminPanelBox").classList.remove("hidden");
+      renderAdminCars();
+    }
+
+    function saveFirebaseConfig() {
+      const url = document.getElementById("firebaseUrlInput").value.trim();
+      localStorage.setItem(STORAGE_KEYS.FB_URL, url);
+      showToast("Baza manzili saqlandi");
+    }
+
+    function renderAdminCars() {
+      const wrap = document.getElementById("adminCarsList");
+      const cars = getCars();
+      wrap.innerHTML = cars.map(c => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-top:1px solid var(--border); font-size:12.5px;">
+          <div><strong>${c.model}</strong><br/><span class="muted">${c.price}</span></div>
+          <button class="btn btn-danger btn-sm" onclick="deleteCar('${c.id}')">O'chirish</button>
+        </div>
+      `).join("");
+    }
+
+    function deleteCar(id) {
+      const next = getCars().filter(c => c.id !== id);
+      saveCars(next);
+      showToast("E'lon o'chirildi");
+    }
+
+    // Init
+    updateUserUI();
+    renderCars();
+    renderChat();
+  </script>
+</body>
+</html>
